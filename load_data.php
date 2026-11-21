@@ -1,30 +1,30 @@
 <?php
+
 	include 'init.php';
 
-	$table = $_POST['table'] ?? '';
-	if (!in_array($table, ALLOWED_TABLES, true)) {
-		http_response_code(400);
-		die("ERROR invalid table");
-	}
-
+	$table = htmlspecialchars($_POST['table'],ENT_QUOTES);
+	
 	try{
-		$result = $pdo->query("SELECT *, ST_AsGeoJSON(geom) AS geojson FROM {$table}");
+		$result = $pdo -> query("SELECT *, ST_AsGeoJSON(geom) as geojson from {$table}");
 		$features = [];
 		foreach($result as $row) {
 			unset($row['geom']);
-			$geometry = json_decode($row['geojson']);
+
+			$geometry = json_decode($row ['geojson']);
+
+
 			unset($row['geojson']);
-			$features[] = ["type" => "Feature", "geometry" => $geometry, "properties" => $row];
+
+			$feature = ["type" => "Feature", "geometry"=>$geometry, "properties"=>$row];
+
+			array_push($features,$feature);
 		}
-		$out = json_encode(["type" => "FeatureCollection", "features" => $features],
-			JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
-		if ($out === false) {
-			echo "ERROR json: ".json_last_error_msg();
-		} else {
-			echo $out;
-		}
-	} catch(Throwable $e) {
-		error_log($e->getMessage());
-		echo "ERROR ".$e->getMessage();
+
+		$featureCollection = ["type" => "FeatureCollection", "features"=>$features];
+		echo json_encode($featureCollection);
+
+	} catch(PDOException $e) {
+		echo "ERROR ".$e -> getMessage();
 	}
+
 ?>

@@ -3,9 +3,9 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Cacimba – WebGIS ECOGIS</title>
+	<title>First Webmap</title>
 
-	<link rel="stylesheet" href="styles.css">
+	<link rel="stylesheet" href="style_test.css">
 
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.0/leaflet.css">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
@@ -20,6 +20,7 @@
 	  href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css"
 	/>
 	<link rel="stylesheet" href="plugins/minimap/Control.MiniMap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css" rel="stylesheet">
 
 
 
@@ -34,6 +35,7 @@
 	<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.js"></script>
 	<script src='plugins/minimap/Control.MiniMap.min.js'></script>
 	<script src='plugins/ajax/leaflet.ajax.js'></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
 
 	<style>
 	    .bold {
@@ -77,7 +79,10 @@
         }
 	</style>
 
+    <link rel="stylesheet" href="style_ui.css">
+
 </head>
+
 <body>
 	
    <div id="sidebar" class="sidebar collapsed">
@@ -103,33 +108,55 @@
                     <span class="sidebar-close"><i class="fa fa-caret-left"></i></span>
                 </h1>
 
-                <div style="text-align:center; margin:20px 0 10px;">
-                    <img src="img/logo-ecogis.png" alt="ECOGIS" style="max-width:180px; height:auto;" onerror="this.style.display='none'">
+                <div class="home">
+
+                    <div class="home-logo">
+                        <img src="img/logo-ecogis.png" alt="ECOGIS" onerror="this.style.display='none'">
+                    </div>
+
+                    <h2 class="home-title">WebGIS de Recursos Hídricos</h2>
+
+                    <p class="home-text">
+                        Esta plataforma reúne num único mapa interativo informação sobre as nascentes,
+                        os rios e os lagos da região.
+                    </p>
+                    <p class="home-text">
+                        Clique em cada elemento para ver o tipo, a qualidade da água, o estado de
+                        conservação e o uso, procure um recurso pelo nome e registe novos dados
+                        diretamente no mapa.
+                    </p>
+
+                    <ul class="home-links">
+                        <li>
+                            <a href="#nascente" class="home-link">
+                                <span class="home-ico"><i class="fa-solid fa-droplet"></i></span>
+                                <span><b>Nascentes</b><small>Consultar e registar nascentes</small></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#rio" class="home-link">
+                                <span class="home-ico"><i class="fa-solid fa-bridge-water"></i></span>
+                                <span><b>Rios</b><small>Consultar e registar rios</small></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#lago" class="home-link">
+                                <span class="home-ico"><i class="fa-solid fa-water"></i></span>
+                                <span><b>Lagos</b><small>Consultar e registar lagos</small></span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <p class="home-text">
+                        A ECOGIS disponibiliza esta ferramenta para apoiar o conhecimento,
+                        a gestão e a proteção da água.
+                    </p>
+
+                    <p class="home-foot">&copy; ECOGIS</p>
+
                 </div>
-
-                
-                <p style="text-align:center; margin-top:0;"><b>WebGIS de Recursos Hídricos</b></p>
-
-                <p style="text-align:justify;">
-                    Esta plataforma reúne num único mapa interativo informação sobre as nascentes,
-                    os rios e os lagos da região.<br><br>Clique em cada elemento para ver o tipo, a qualidade
-                    da água, o estado de conservação e o uso, procure um recurso pelo nome e registe
-                    novos dados diretamente no mapa.
-                </p>
-                <p style="text-align:justify;">
-                    A ECOGIS disponibiliza esta ferramenta para apoiar o conhecimento,
-                    a gestão e a proteção da água.
-                </p>
-
-                <hr>
-                <p style="font-size:12px; color:#666; text-align:center;">
-                    Use os ícones à esquerda para consultar e adicionar<br><br>
-                    <i class="fa-solid fa-droplet"></i> nascentes,
-                    <i class="fa-solid fa-bridge-water"></i> rios e
-                    <i class="fa-solid fa-water"></i> lagos.<br><br>
-                    &copy; ECOGIS
-                </p>
             </div>
+
 
 
             <div class="sidebar-pane" id ="nascente">
@@ -791,9 +818,129 @@
 
 			var style = {radius:radius, color:color, fillColor:fill_color, fillOpacity:fillOpacity};
 			
-			return L.circleMarker(latlng,style).bindTooltip("Nome da nascente:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.vaz_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso);
+			return L.circleMarker(latlng,style).bindTooltip("Nome da nascente:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.vaz_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso).bindPopup(`
+
+                <div class="popup-container">
+
+                    <input type="hidden" name="nascente_database_id" class="updateNascente" value='${att.udemy_id}'>
+                    <input type="hidden" name="nome_nascente_old" class="updateNascente" value='${att.nome}'>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Nome</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.nome}' name="nome_nascente">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Municipio</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.municipio}' name="municipio_nascente">
+                    </div>
+
+
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Tipo</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.tipo}' name="tipo_nascente">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Estado</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.est_conserv}' name="estado_nascente">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Qualidade da água</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.qual_agua}' name="qual_agua_nascente">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Uso</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.uso}' name="uso_nascente">
+                    </div>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Vazão (l/hora)</label>
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.vaz_med}' name="vazao_nascente">
+                    </div>
+
+                    <div class="popup-button-group">
+                        <button type="submit" class="btn btn-success popup-button" onclick='updateNascente()'>Actualizar</button>
+                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteNascente()'>Eliminar</button>
+                    </div>
+                    
+                </div>
+            `
+                );
 
 		}
+
+
+        function updateNascente(){
+            var jsn = returnFormData('updateNascente');
+            jsn.request = "nascentes";
+
+            Swal.fire({
+                title: "Guardar alterações?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Guardar",
+                denyButtonText: `Não guardar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'update_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Salvo!", "", "success");;
+                            load_nascentes();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("As alterações não foram salvas", "", "info");
+            });
+
+        }
+
+        function deleteNascente(){
+            var jsn = returnFormData('updateNascente');
+            jsn.request = "nascentes";
+
+            Swal.fire({
+                title: "Eliminar esta nascente?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Eliminar",
+                denyButtonText: `Não eliminar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'delete_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Eliminado!", "", "success");;
+                            load_nascentes();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("Nascente não eliminada!", "", "info");
+            });
+
+        }
+
 
 
 		//SIDEBAR FIND POINTS
@@ -957,9 +1104,116 @@
 
 			lista_rios.push(att.nome);
 
-			lyr.bindTooltip("Nome do rio:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.fluxo_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso);
+			lyr.bindTooltip("Nome do rio:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.fluxo_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso).bindPopup(`
+                <div class="popup-container">
 
+                    <input type="hidden" name="rio_database_id" class="updateRio" value='${att.udemy_id}'>
+                    <input type="hidden" name="nome_rio_old" class="updateRio" value='${att.nome}'>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Nome</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.nome}' name="nome_rio">
+                    </div>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Tipo</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.tipo}' name="tipo_rio">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Estado</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.est_conserv}' name="estado_rio">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Qualidade da água</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.qual_agua}' name="qual_agua_rio">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Uso</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.uso}' name="uso_rio">
+                    </div>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Vazão média (l/min)</label>
+                        <input type="text" class="form-control popup-input text-center updateRio" value='${att.fluxo_med}' name="fluxo_rio">
+                    </div>
+
+                    <div class="popup-button-group">
+                        <button type="submit" class="btn btn-success popup-button" onclick='updateRio()'>Actualizar</button>
+                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteRio()'>Eliminar</button>
+                    </div>
+                    
+                </div>`);
 		}
+
+        function updateRio(){
+            var jsn = returnFormData('updateRio');
+            jsn.request = "rios";
+
+            Swal.fire({
+                title: "Guardar alterações?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Guardar",
+                denyButtonText: `Não guardar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'update_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Salvo!", "", "success");;
+                            load_rios();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("As alterações não foram salvas", "", "info");
+            });
+
+        }
+
+        function deleteRio(){
+            var jsn = returnFormData('updateRio');
+            jsn.request = "rios";
+
+            Swal.fire({
+                title: "Eliminar este rio?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Eliminar",
+                denyButtonText: `Não eliminar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'delete_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Eliminado!", "", "success");;
+                            load_rios();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("Rio não eliminado!", "", "info");
+            });
+
+        }
 
 
 
@@ -1156,8 +1410,117 @@
 
 			lista_lagos.push(att.nome);
 
-			lyr.bindPopup("Nome:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Origem:"+att.origem+"<br>Uso:"+att.uso);
-			}
+			lyr.bindTooltip("Nome:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Origem:"+att.origem+"<br>Uso:"+att.uso+"<br>Estado:"+att.est_conserv).bindPopup(`
+                <div class="popup-container">
+
+                    <input type="hidden" name="lago_database_id" class="updateLago" value='${att.udemy_id}'>
+                    <input type="hidden" name="nome_lago_old" class="updateLago" value='${att.nome}'>
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Nome</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.nome}' name="nome_lago">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Origem</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.origem}' name="origem_lago">
+                    </div>
+
+
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Tipo</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.tipo}' name="tipo_lago">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Estado</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.est_conserv}' name="estado_lago">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Qualidade da água</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.qual_agua}' name="qual_agua_lago">
+                    </div>
+
+                    <div class="popup-form-group">
+                        <label class="control-label popup-label">Uso</label>
+                        <input type="text" class="form-control popup-input text-center updateLago" value='${att.uso}' name="uso_lago">
+                    </div>
+
+                    <div class="popup-button-group">
+                        <button type="submit" class="btn btn-success popup-button" onclick='updateLago()'>Actualizar</button>
+                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteLago()'>Eliminar</button>
+                    </div>
+                    
+                </div>`);
+		}
+
+        function updateLago(){
+            var jsn = returnFormData('updateLago');
+            jsn.request = "lagos";
+
+            Swal.fire({
+                title: "Guardar alterações?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Guardar",
+                denyButtonText: `Não guardar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'update_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Salvo!", "", "success");;
+                            load_lagos();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("As alterações não foram salvas", "", "info");
+            });
+
+        }
+
+
+        function deleteLago(){
+            var jsn = returnFormData('updateLago');
+            jsn.request = "lagos";
+
+            Swal.fire({
+                title: "Eliminar este lago?",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Eliminar",
+                denyButtonText: `Não eliminar`
+            }).then((result) => {
+                if (result.isConfirmed)
+                    $.ajax({
+                        url:'delete_data.php',
+                        data:jsn,
+                        type: 'POST',
+                        success:function(response){
+                            Swal.fire("Eliminado!", "", "success");;
+                            load_lagos();
+                        },
+                        error:function(error){
+                            console.log("ERROR:"+error);
+                        }
+
+                    }); 
+                    
+                else if (result.isDenied) 
+                    Swal.fire("Lago não eliminado!", "", "info");
+            });
+
+        }
 
 			//Add polygon layer control to mymap
 
@@ -1283,6 +1646,18 @@
 
 		}
 
+        function returnFormData(inpClass){
+            var objFormData = {};
+            $("."+inpClass).each(function(){
+                objFormData[this.name] = this.value;
+            });
+
+            return objFormData;
+
+        }
+
+
+
 
 
 
@@ -1290,6 +1665,7 @@
 
 
 	</script>
-
+<script src="ui_tweaks.js"></script>
 </body>
+
 </html>

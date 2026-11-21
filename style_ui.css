@@ -1,0 +1,515 @@
+/* =====================================================================
+   style_ui.css — visual layer for the water-resources WebGIS
+   Load it LAST in <head> (after the </style> block). No HTML or JS changes.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink:        #0F2E3A;   /* deep water: rail, headers, tooltips */
+  --ink-2:      #1B4252;   /* rail hover */
+  --tide:       #1B6E85;   /* primary actions, focus */
+  --tide-dark:  #14566A;
+  --foam:       #F2F8F9;   /* panel background */
+  --line:       #D5E3E7;   /* borders */
+  --silt:       #5E747C;   /* secondary text */
+  --clay:       #B5483A;   /* destructive / errors */
+  --clay-soft:  #FBEAE6;
+  --moss:       #26795C;   /* confirm / success */
+  --moss-soft:  #E4F4EC;
+  --r-panel:    14px;
+  --r-ctl:      8px;
+  --shadow:     0 2px 10px rgba(15, 46, 58, .18);
+  --font:       'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+body,
+.leaflet-container { font-family: var(--font); color: var(--ink); }
+.leaflet-container { font-size: 13px; }
+
+
+/* ---------- Sidebar: rail + header form one dark frame ---------- */
+
+.sidebar,
+.sidebar.leaflet-touch {
+  border: 0;
+  box-shadow: 0 6px 24px rgba(15, 46, 58, .30);
+}
+@media (min-width: 768px) {
+  .sidebar { border-radius: var(--r-panel); }
+}
+
+.sidebar .sidebar-tabs { background: var(--ink); }
+
+.sidebar .sidebar-tabs li {
+  position: relative;
+  color: #9FC3CD;
+  transition: background .15s, color .15s;
+}
+.sidebar .sidebar-tabs li:hover { background: var(--ink-2); color: #fff; }
+.sidebar .sidebar-tabs li.active { background: var(--tide); color: #fff; }
+.sidebar .sidebar-tabs li.active::before {
+  content: "";
+  position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #8FE3EF;
+}
+
+.sidebar .sidebar-content { background: var(--foam); }
+
+.sidebar .sidebar-pane {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sidebar .sidebar-header {
+  margin: -12px -16px 8px;
+  background: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .1px;
+}
+.sidebar .sidebar-close { color: #9FC3CD; }
+.sidebar .sidebar-close:hover { color: #fff; }
+
+.sidebar-pane p.bold {
+  margin: 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+
+/* ---------- Forms ---------- */
+
+.sidebar-pane .form-control,
+.sidebar-pane textarea {
+  height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.sidebar-pane .form-control:focus,
+.sidebar-pane textarea:focus {
+  border-color: var(--tide);
+  box-shadow: 0 0 0 3px rgba(27, 110, 133, .18);
+  outline: 0;
+}
+
+/* geometry field: read-only data, not something to type in */
+.sidebar-pane textarea[id$="_geometry"] {
+  width: 100%;
+  height: auto;
+  min-height: 64px;
+  resize: vertical;
+  background: var(--foam);
+  color: var(--silt);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.sidebar-pane label.control-label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (min-width: 768px) {
+  .sidebar-pane label.control-label { padding-top: 9px; margin-bottom: 0; }
+}
+
+/* the "new feature" forms become a card */
+#informacao_nova_nascente,
+#informacao_novo_rio,
+#informacao_novo_lago {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-top: 14px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+/* search results text */
+#informacao_nascente,
+#informacao_rio,
+#informacao_lago {
+  padding-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+
+/* ---------- Buttons ---------- */
+
+.sidebar-pane .btn,
+.popup-container .btn {
+  padding: 8px 12px;
+  border-width: 1px;
+  border-radius: var(--r-ctl);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: none;
+  transition: background .15s, border-color .15s, color .15s;
+}
+
+.sidebar-pane .btn-primary,
+.popup-container .btn-primary { background: var(--tide); border-color: var(--tide); color: #fff; }
+.sidebar-pane .btn-primary:hover,
+.sidebar-pane .btn-primary:focus,
+.sidebar-pane .btn-primary:active { background: var(--tide-dark); border-color: var(--tide-dark); color: #fff; }
+
+.sidebar-pane .btn-info { background: #fff; border-color: var(--tide); color: var(--tide); }
+.sidebar-pane .btn-info:hover,
+.sidebar-pane .btn-info:focus,
+.sidebar-pane .btn-info:active { background: #E3F0F3; border-color: var(--tide); color: var(--tide-dark); }
+
+.sidebar-pane .btn-success,
+.popup-container .btn-success { background: var(--moss); border-color: var(--moss); color: #fff; }
+.sidebar-pane .btn-success:hover,
+.sidebar-pane .btn-success:focus,
+.sidebar-pane .btn-success:active,
+.popup-container .btn-success:hover,
+.popup-container .btn-success:focus,
+.popup-container .btn-success:active { background: #1D624A; border-color: #1D624A; color: #fff; }
+
+.sidebar-pane .btn-danger,
+.popup-container .btn-danger { background: #fff; border-color: var(--clay); color: var(--clay); }
+.sidebar-pane .btn-danger:hover,
+.sidebar-pane .btn-danger:focus,
+.sidebar-pane .btn-danger:active,
+.popup-container .btn-danger:hover,
+.popup-container .btn-danger:focus,
+.popup-container .btn-danger:active { background: var(--clay); border-color: var(--clay); color: #fff; }
+
+/* the "Cancelar" buttons have a typo in their class ("btn block"), so fix their width here */
+#btn_nascente_cancel,
+#btn_rio_cancel,
+#btn_lago_cancel { display: flex; width: 100%; }
+
+.btn:focus-visible,
+.sidebar a:focus-visible,
+.sidebar-close:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+
+
+/* ---------- Messages (hidden while empty) ---------- */
+
+.errorMsg:empty,
+.successMsg:empty { display: none; }
+
+.sidebar-pane .errorMsg,
+.sidebar-pane .successMsg {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-radius: var(--r-ctl);
+  text-align: left;
+  font-size: 13px;
+}
+.sidebar-pane .errorMsg   { background: var(--clay-soft); color: #7E2A1F; }
+.sidebar-pane .successMsg { background: var(--moss-soft); color: #1D5F47; font-weight: 500; }
+
+
+/* ---------- Autocomplete ---------- */
+
+.ui-autocomplete {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+}
+.ui-menu .ui-menu-item-wrapper { padding: 7px 10px; border: 0; border-radius: 6px; }
+.ui-menu .ui-menu-item-wrapper.ui-state-active {
+  margin: 0; border: 0;
+  background: var(--tide); color: #fff;
+}
+
+
+/* ---------- Map controls ---------- */
+
+.leaflet-touch .leaflet-bar, .leaflet-bar,
+.leaflet-touch .leaflet-control-layers, .leaflet-control-layers {
+  border: 0;
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow);
+}
+.leaflet-bar a { color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a:hover { background-color: var(--foam); color: var(--tide); }
+.leaflet-bar a:first-child { border-top-left-radius: var(--r-ctl); border-top-right-radius: var(--r-ctl); }
+.leaflet-bar a:last-child  { border-bottom-left-radius: var(--r-ctl); border-bottom-right-radius: var(--r-ctl); }
+
+.leaflet-control-layers-expanded { padding: 10px 14px; color: var(--ink); }
+.leaflet-control-layers label { font-size: 13px; }
+.leaflet-control-layers-separator { border-top-color: var(--line); }
+
+.leaflet-control-mouseposition {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: none;
+  color: var(--ink);
+  font: 12px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(255, 255, 255, .9);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.leaflet-control-minimap {
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow);
+}
+
+
+/* ---------- Hover tooltips ---------- */
+
+.leaflet-tooltip {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: var(--shadow);
+}
+.leaflet-tooltip-top:before    { border-top-color: var(--ink); }
+.leaflet-tooltip-bottom:before { border-bottom-color: var(--ink); }
+.leaflet-tooltip-left:before   { border-left-color: var(--ink); }
+.leaflet-tooltip-right:before  { border-right-color: var(--ink); }
+
+
+/* ---------- Edit popups ---------- */
+
+.leaflet-popup-content-wrapper {
+  padding: 2px;
+  border-radius: var(--r-panel);
+  box-shadow: 0 8px 28px rgba(15, 46, 58, .28);
+}
+.leaflet-popup-content {
+  margin: 14px 16px;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.leaflet-container a.leaflet-popup-close-button { top: 8px; right: 8px; color: var(--silt); }
+.leaflet-container a.leaflet-popup-close-button:hover { color: var(--ink); }
+
+.popup-container { min-width: 240px; }
+.popup-form-group { margin-bottom: 9px; }
+.popup-label {
+  display: block;
+  margin: 0 0 3px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--silt);
+}
+.popup-input {
+  height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.popup-input.text-center { text-align: left; }
+.popup-input:focus {
+  border-color: var(--tide);
+  box-shadow: 0 0 0 3px rgba(27, 110, 133, .18);
+  outline: 0;
+}
+.popup-button-group { display: flex; gap: 8px; margin-top: 12px; }
+.popup-button { flex: 1; }
+
+
+/* ---------- SweetAlert2 dialogs ---------- */
+
+.swal2-container { z-index: 10000; }
+.swal2-popup { font-family: var(--font); border-radius: 16px; }
+.swal2-title { font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+.swal2-styled { border-radius: var(--r-ctl); font-size: .95rem; font-weight: 600; }
+.swal2-styled.swal2-confirm { background: var(--tide); }
+.swal2-styled.swal2-deny    { background: #fff; color: var(--clay); box-shadow: inset 0 0 0 1.5px var(--clay); }
+.swal2-styled.swal2-cancel  { background: #E9F0F2; color: var(--ink); }
+.swal2-styled:focus { box-shadow: 0 0 0 3px rgba(27, 110, 133, .30); }
+
+
+/* ---------- Reduced motion (scoped, so map zoom animation is untouched) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar *, .btn { transition: none !important; }
+}
+
+
+/* =====================================================================
+   LAYOUT FIX (v2) — one consistent left/right edge, centred button text
+   The markup nests several Bootstrap columns inside each other and each
+   one adds 15px of padding, so rows end up at different indents.
+   Here the padding is removed and columns are separated with a 12px gap.
+   ===================================================================== */
+
+.sidebar-pane [class*="col-"] { padding-left: 0; padding-right: 0; }
+
+/* two-column rows: input + button, Cancelar + Inserir, button + Refrescar */
+.sidebar-pane .col-xs-6,
+.sidebar-pane .col-sm-6 { float: left; width: calc(50% - 6px); }
+.sidebar-pane .col-xs-6 + .col-xs-6,
+.sidebar-pane .col-xs-6 + .col-sm-6 { margin-left: 12px; }
+
+.sidebar-pane .col-xs-8 { width: calc(66.667% - 6px); }
+.sidebar-pane .col-xs-4 { width: calc(33.333% - 6px); }
+.sidebar-pane .col-xs-8 + .col-xs-4 { margin-left: 12px; }
+
+/* label + field rows inside the "new feature" forms */
+.sidebar-pane .col-sm-4 { padding-right: 10px; }
+
+/* the form cards need their own inner padding now */
+#informacao_nova_nascente,
+#informacao_novo_rio,
+#informacao_novo_lago { padding-left: 14px; padding-right: 14px; }
+
+/* buttons: same height, text centred both ways, wraps instead of clipping */
+.sidebar-pane .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+.sidebar-pane .btn:focus { outline: 0; }
+.sidebar-pane .btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(27, 110, 133, .35); }
+
+/* message bars (declared after the padding reset so they keep their inner padding) */
+.sidebar-pane .errorMsg,
+.sidebar-pane .successMsg { padding: 8px 12px; margin-top: 4px; }
+
+/* class added by ui_tweaks.js when a "success" bar actually carries an error */
+.sidebar-pane .successMsg.is-error { background: var(--clay-soft); color: #7E2A1F; }
+
+
+/* =====================================================================
+   SCROLL FIX — the page has `.sidebar-content { overflow: visible !important }`,
+   which stops tall panels (open "new feature" form + message bar) from scrolling.
+   ===================================================================== */
+.sidebar .sidebar-content { overflow-x: hidden !important; overflow-y: auto !important; }
+.sidebar .sidebar-pane { padding-bottom: 24px; }
+#informacao_nascente:not(:empty),
+#informacao_rio:not(:empty),
+#informacao_lago:not(:empty) { padding-bottom: 16px; }
+
+
+/* =====================================================================
+   SIDEBAR WIDTH — the plugin makes it 305 / 390 / 460px depending on screen size.
+   One value now. Change --sidebar-w to taste (total width incl. the 40px icon rail).
+   ===================================================================== */
+:root { --sidebar-w: 360px; }
+
+@media (min-width: 768px) {
+  .sidebar { width: var(--sidebar-w); }
+  .sidebar.collapsed { width: 40px; }
+  .sidebar .sidebar-pane { width: calc(var(--sidebar-w) - 40px); min-width: 0; }
+
+  /* keep the map buttons next to the sidebar (the plugin sets these offsets per breakpoint) */
+  .sidebar-left ~ .sidebar-map .leaflet-left { left: calc(var(--sidebar-w) + 10px); }
+  .sidebar-left.collapsed ~ .sidebar-map .leaflet-left { left: 50px; }
+}
+
+
+/* =====================================================================
+   HOME TAB (Início)
+   ===================================================================== */
+.home-logo { margin: 6px 0 14px; text-align: center; }
+.home-logo img { width: auto; height: auto; max-width: 150px; max-height: 90px; }
+
+.home-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.home-text {
+  margin: 0 0 12px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* shortcuts to the three layer tabs */
+.home-links { display: grid; gap: 8px; margin: 18px 0; padding: 0; list-style: none; }
+
+.home-link,
+.home-link:hover,
+.home-link:focus { text-decoration: none; color: var(--ink); }
+
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .15s, background .15s;
+}
+.home-link:hover,
+.home-link:focus-visible { border-color: var(--tide); background: #EAF3F6; }
+.home-link:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+
+.home-link::after {                       /* small chevron on the right */
+  content: "";
+  flex: none;
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--silt);
+  border-right: 2px solid var(--silt);
+  transform: rotate(45deg);
+}
+
+.home-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #DCEBEF;
+  color: var(--tide);
+  font-size: 16px;
+}
+.home-link b     { display: block; font-size: 14px; font-weight: 600; }
+.home-link small { display: block; font-size: 12.5px; color: var(--silt); }
+
+.home-foot {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  color: var(--silt);
+}

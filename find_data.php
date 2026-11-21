@@ -1,28 +1,32 @@
 <?php
+
 	include 'init.php';
 
-	$table = $_POST['table'] ?? '';
-	$field = $_POST['field'] ?? '';
-	$value = htmlspecialchars($_POST['value'] ?? '', ENT_QUOTES);
-
-	if (!in_array($table, ALLOWED_TABLES, true) || !in_array($field, ALLOWED_FIELDS, true)) {
-		http_response_code(400);
-		die("ERROR invalid request");
-	}
-
+	$table = htmlspecialchars($_POST['table'],ENT_QUOTES);
+	$field = htmlspecialchars($_POST['field'],ENT_QUOTES);
+	$value = htmlspecialchars($_POST['value'],ENT_QUOTES);
+	
 	try{
-		$stmt = $pdo->prepare("SELECT *, ST_AsGeoJSON(geom) AS geojson FROM {$table} WHERE {$field} = :v");
-		$stmt->execute([':v' => $value]);
+		$result = $pdo -> query("SELECT *, ST_AsGeoJSON(geom) as geojson from {$table} where {$field} ='{$value}'");
 		$features = [];
-		foreach($stmt as $row) {
+		foreach($result as $row) {
 			unset($row['geom']);
-			$geometry = json_decode($row['geojson']);
+
+			$geometry = json_decode($row ['geojson']);
+
+
 			unset($row['geojson']);
-			$features[] = ["type" => "Feature", "geometry" => $geometry, "properties" => $row];
+
+			$feature = ["type" => "Feature", "geometry"=>$geometry, "properties"=>$row];
+
+			array_push($features,$feature);
 		}
-		echo json_encode(["type" => "FeatureCollection", "features" => $features]);
+
+		$featureCollection = ["type" => "FeatureCollection", "features"=>$features];
+		echo json_encode($featureCollection);
+
 	} catch(PDOException $e) {
-		error_log($e->getMessage());
-		echo "ERROR query failed";
+		echo "ERROR ".$e -> getMessage();
 	}
+
 ?>
