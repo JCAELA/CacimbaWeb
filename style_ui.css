@@ -423,7 +423,7 @@ body,
    SIDEBAR WIDTH — the plugin makes it 305 / 390 / 460px depending on screen size.
    One value now. Change --sidebar-w to taste (total width incl. the 40px icon rail).
    ===================================================================== */
-:root { --sidebar-w: 360px; }
+:root { --sidebar-w: 390px; }
 
 @media (min-width: 768px) {
   .sidebar { width: var(--sidebar-w); }
