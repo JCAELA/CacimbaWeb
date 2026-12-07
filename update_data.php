@@ -1,116 +1,74 @@
 <?php
 	include 'init.php';
+	so_post();
+	exigir_papel(['admin','editor']);
 
-	$request = htmlspecialchars($_POST['request'],ENT_QUOTES);
+	$request = $_POST['request'] ?? '';
 
-	
-	if ($request == 'lagos'){
-		
-		$lago_database_id=htmlspecialchars($_POST['lago_database_id'],ENT_QUOTES);
-		$nome_lago_old=htmlspecialchars($_POST['nome_lago_old'],ENT_QUOTES);
-		$nome_lago=htmlspecialchars($_POST['nome_lago'],ENT_QUOTES);
-		$nome_lago_old=htmlspecialchars($_POST['nome_lago_old'],ENT_QUOTES);
-		$origem_lago=htmlspecialchars($_POST['origem_lago'],ENT_QUOTES);
-		$tipo_lago=htmlspecialchars($_POST['tipo_lago'],ENT_QUOTES);
-		$estado_lago=htmlspecialchars($_POST['estado_lago'],ENT_QUOTES);
-		$qual_agua_lago=htmlspecialchars($_POST['qual_agua_lago'],ENT_QUOTES);
-		$uso_lago=htmlspecialchars($_POST['uso_lago'],ENT_QUOTES);
-
-		try{
-
-			if ($nome_lago_old != $nome_lago){
-				$result = $pdo -> query("SELECT *from polygons where nome='$nome_lago' ");
-			
-				if ($result -> rowCount()>0){
-					echo "ERROR: O nome já existe para outro lago. Por favor escolha um nome novo!";
-				} else{
-					$pdo -> query("UPDATE polygons set nome ='$nome_lago', origem ='$origem_lago', tipo ='$tipo_lago', est_conserv ='$estado_lago', qual_agua ='$qual_agua_lago', uso ='$uso_lago' where udemy_id= '$lago_database_id'");
-
-				}
-
-			} else {
-				$pdo -> query("UPDATE polygons set nome ='$nome_lago', origem ='$origem_lago', tipo ='$tipo_lago', est_conserv ='$estado_lago', qual_agua ='$qual_agua_lago', uso ='$uso_lago' where udemy_id= '$lago_database_id'");
-			}
-			
-		} catch(PDOException $e) {
-			echo "ERROR ".$e -> getMessage();
-		}
-		
+	function id_valido($k){
+		$v = $_POST[$k] ?? '';
+		if (!is_string($v) || !preg_match('/^[0-9]{1,18}$/', $v)) { responder_erro(400, 'Registo inválido.'); }
+		return $v;
 	}
 
-	if ($request == 'rios'){
-		
-		$rio_database_id=htmlspecialchars($_POST['rio_database_id'],ENT_QUOTES);
-		$nome_rio_old=htmlspecialchars($_POST['nome_rio_old'],ENT_QUOTES);
-		$nome_rio=htmlspecialchars($_POST['nome_rio'],ENT_QUOTES);
-		$nome_rio_old=htmlspecialchars($_POST['nome_rio_old'],ENT_QUOTES);
-		$fluxo_rio=htmlspecialchars($_POST['fluxo_rio'],ENT_QUOTES);
-		$tipo_rio=htmlspecialchars($_POST['tipo_rio'],ENT_QUOTES);
-		$estado_rio=htmlspecialchars($_POST['estado_rio'],ENT_QUOTES);
-		$qual_agua_rio=htmlspecialchars($_POST['qual_agua_rio'],ENT_QUOTES);
-		$uso_rio=htmlspecialchars($_POST['uso_rio'],ENT_QUOTES);
-
-		try{
-
-			if ($nome_rio_old != $nome_rio){
-				$result = $pdo -> query("SELECT *from waterlines where nome='$nome_rio' ");
-			
-				if ($result -> rowCount()>0){
-					echo "ERROR: O nome já existe para outro rio. Por favor escolha um nome novo!";
-				} else{
-					$pdo -> query("UPDATE waterlines set nome ='$nome_rio', fluxo_med ='$fluxo_rio', tipo ='$tipo_rio', est_conserv ='$estado_rio', qual_agua ='$qual_agua_rio', uso ='$uso_rio' where udemy_id= '$rio_database_id'");
-
-				}
-
-			} else {
-				$pdo -> query("UPDATE waterlines set nome ='$nome_rio', fluxo_med ='$fluxo_rio', tipo ='$tipo_rio', est_conserv ='$estado_rio', qual_agua ='$qual_agua_rio', uso ='$uso_rio' where udemy_id= '$rio_database_id'");
-			}
-			
-		} catch(PDOException $e) {
-			echo "ERROR ".$e -> getMessage();
-		}
-		
+	// Se o nome mudou, não pode coincidir com o de outro registo.
+	function nome_de_outro($pdo, $tabela, $nome, $id){
+		$st = $pdo->prepare("SELECT 1 FROM {$tabela} WHERE nome = :n AND udemy_id::text <> :i");
+		$st->execute([':n'=>$nome, ':i'=>$id]);
+		return (bool)$st->fetchColumn();
 	}
 
-	if ($request == 'nascentes'){
-		
-		$nascente_database_id=htmlspecialchars($_POST['nascente_database_id'],ENT_QUOTES);
-		$nome_nascente_old=htmlspecialchars($_POST['nome_nascente_old'],ENT_QUOTES);
-		$nome_nascente=htmlspecialchars($_POST['nome_nascente'],ENT_QUOTES);
-		$nome_nascente_old=htmlspecialchars($_POST['nome_nascente_old'],ENT_QUOTES);
-		$vazao_nascente=htmlspecialchars($_POST['vazao_nascente'],ENT_QUOTES);
-		$municipio_nascente=htmlspecialchars($_POST['municipio_nascente'],ENT_QUOTES);
-		$tipo_nascente=htmlspecialchars($_POST['tipo_nascente'],ENT_QUOTES);
-		$estado_nascente=htmlspecialchars($_POST['estado_nascente'],ENT_QUOTES);
-		$qual_agua_nascente=htmlspecialchars($_POST['qual_agua_nascente'],ENT_QUOTES);
-		$uso_nascente=htmlspecialchars($_POST['uso_nascente'],ENT_QUOTES);
-
-		try{
-
-			if ($nome_nascente_old != $nome_nascente){
-				$result = $pdo -> query("SELECT *from nascentes_02 where nome='$nome_nascente' ");
-			
-				if ($result -> rowCount()>0){
-					echo "ERROR: O nome já existe para outra nascente. Por favor escolha um nome novo!";
-				} else{
-					$pdo -> query("UPDATE nascentes_02 set nome ='$nome_nascente', vaz_med ='$vazao_nascente', tipo ='$tipo_nascente', est_conserv ='$estado_nascente', qual_agua ='$qual_agua_nascente', uso ='$uso_nascente' where udemy_id= '$nascente_database_id'");
-
-				}
-
-			} else {
-				$pdo -> query("UPDATE nascentes_02 set nome ='$nome_nascente', vaz_med ='$vazao_nascente', tipo ='$tipo_nascente', est_conserv ='$estado_nascente', qual_agua ='$qual_agua_nascente', uso ='$uso_nascente' where udemy_id= '$nascente_database_id'");
-			}
-			
-		} catch(PDOException $e) {
-			echo "ERROR ".$e -> getMessage();
-		}
-		
+	function fim($st, $q){
+		if ($st->rowCount() === 0) { echo "ERROR: Registo não encontrado."; }
 	}
 
+	try{
+		if ($request === 'lagos'){
+			$id = id_valido('lago_database_id');
+			$nome = texto('nome_lago', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome do lago.'); }
+			if (nome_de_outro($pdo, 'polygons', $nome, $id)) {
+				echo "ERROR: O nome já existe para outro lago. Por favor escolha um nome novo!";
+			} else {
+				$st = $pdo->prepare("UPDATE polygons SET nome=:nome, origem=:origem, tipo=:tipo, est_conserv=:estado, qual_agua=:qual, uso=:uso WHERE udemy_id::text = :id");
+				$st->execute([':nome'=>$nome, ':origem'=>texto('origem_lago',60), ':tipo'=>texto('tipo_lago',60),
+					':estado'=>texto('estado_lago',60), ':qual'=>texto('qual_agua_lago',60), ':uso'=>texto('uso_lago',60), ':id'=>$id]);
+				fim($st, $request);
+			}
+		}
 
+		elseif ($request === 'rios'){
+			$id = id_valido('rio_database_id');
+			$nome = texto('nome_rio', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome do rio.'); }
+			if (nome_de_outro($pdo, 'waterlines', $nome, $id)) {
+				echo "ERROR: O nome já existe para outro rio. Por favor escolha um nome novo!";
+			} else {
+				$st = $pdo->prepare("UPDATE waterlines SET nome=:nome, fluxo_med=:fluxo, tipo=:tipo, est_conserv=:estado, qual_agua=:qual, uso=:uso WHERE udemy_id::text = :id");
+				$st->execute([':nome'=>$nome, ':fluxo'=>inteiro_ou_null('fluxo_rio'), ':tipo'=>texto('tipo_rio',60),
+					':estado'=>texto('estado_rio',60), ':qual'=>texto('qual_agua_rio',60), ':uso'=>texto('uso_rio',60), ':id'=>$id]);
+				fim($st, $request);
+			}
+		}
 
-
-
-
-
-?>	
+		elseif ($request === 'nascentes'){
+			$id = id_valido('nascente_database_id');
+			$nome = texto('nome_nascente', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome da nascente.'); }
+			$visita = data_ou_null($_POST['data_ultima_visita'] ?? '');
+			$foto = guardar_foto('foto_estado');
+			if (nome_de_outro($pdo, 'nascentes_02', $nome, $id)) {
+				echo "ERROR: O nome já existe para outra nascente. Por favor escolha um nome novo!";
+			} else {
+				// Sem data ou foto nova no pedido, ficam as que já existiam (COALESCE)
+				$st = $pdo->prepare("UPDATE nascentes_02 SET nome=:nome, municipio=:mun, vaz_med=:vaz, tipo=:tipo, est_conserv=:estado, qual_agua=:qual, uso=:uso,
+					data_ultima_visita = COALESCE(:visita::date, data_ultima_visita), foto_estado = COALESCE(:foto, foto_estado) WHERE udemy_id::text = :id");
+				$st->execute([':nome'=>$nome, ':mun'=>texto('municipio_nascente',100), ':vaz'=>inteiro_ou_null('vazao_nascente'),
+					':tipo'=>texto('tipo_nascente',60), ':estado'=>texto('estado_nascente',60), ':qual'=>texto('qual_agua_nascente',60),
+					':uso'=>texto('uso_nascente',60), ':visita'=>$visita, ':foto'=>$foto, ':id'=>$id]);
+				fim($st, $request);
+			}
+		}
+		else { responder_erro(400, 'Pedido inválido.'); }
+	} catch (PDOException $e) { log_erro_bd($e); }
+?>

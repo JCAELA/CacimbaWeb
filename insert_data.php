@@ -1,70 +1,65 @@
 <?php
 	include 'init.php';
+	so_post();
+	exigir_papel(['admin','editor']);
 
-	$request = htmlspecialchars($_POST['request'],ENT_QUOTES);
+	$request = $_POST['request'] ?? '';
 
-	if ($request =='nascentes'){
-		$nome_nova_nascente=htmlspecialchars($_POST['nome_nova_nascente'],ENT_QUOTES);
-		$tipo_nascente=htmlspecialchars($_POST['tipo_nascente'],ENT_QUOTES);
-		$estado_nascente=htmlspecialchars($_POST['estado_nascente'],ENT_QUOTES);
-		$qual_agua=htmlspecialchars($_POST['qual_agua'],ENT_QUOTES);
-		$uso=htmlspecialchars($_POST['uso'],ENT_QUOTES);
-		$nascente_geometry= $_POST['nascente_geometry'];
-
-		$result = $pdo -> query("SELECT *from nascentes_02 where nome ='$nome_nova_nascente'");
-
-		if ($result -> rowCount()>0){
-			echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
-		} else{
-			$pdo -> query("INSERT INTO nascentes_02(nome,tipo,est_conserv,qual_agua,uso,geom) values ('$nome_nova_nascente','$tipo_nascente','$estado_nascente','$qual_agua','$uso',ST_SetSRID(ST_GeomFromGeoJSON('$nascente_geometry'),4326))");
-		}
-
+	function nome_existe($pdo, $tabela, $nome, $excluir_id = null){
+		// $tabela vem sempre de um valor fixo deste ficheiro
+		$sql = "SELECT 1 FROM {$tabela} WHERE nome = :n";
+		$p = [':n'=>$nome];
+		if ($excluir_id !== null) { $sql .= " AND udemy_id::text <> :i"; $p[':i'] = (string)$excluir_id; }
+		$st = $pdo->prepare($sql);
+		$st->execute($p);
+		return (bool)$st->fetchColumn();
 	}
 
+	try{
+		if ($request === 'nascentes'){
+			$nome = texto('nome_nova_nascente', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome da nascente.'); }
+			$geom = geometria_valida($_POST['nascente_geometry'] ?? '', ['Point']);
+			$visita = data_ou_null($_POST['data_ultima_visita'] ?? '');
+			$foto = guardar_foto('foto_estado');
 
-	if ($request == 'rios'){
-		$nome_novo_rio=htmlspecialchars($_POST['nome_novo_rio'],ENT_QUOTES);
-		$tipo_rio=htmlspecialchars($_POST['tipo_rio'],ENT_QUOTES);
-		$estado_rio=htmlspecialchars($_POST['estado_rio'],ENT_QUOTES);
-		$qual_agua_rio=htmlspecialchars($_POST['qual_agua_rio'],ENT_QUOTES);
-		$uso_rio=htmlspecialchars($_POST['uso_rio'],ENT_QUOTES);
-		$rio_geometry=$_POST['rio_geometry'];
-		$result = $pdo -> query("SELECT *from waterlines where nome ='$nome_novo_rio'");
-
-		if ($result -> rowCount()>0){
-			echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
-		} else{
-			$pdo -> query("INSERT INTO waterlines(nome,tipo,est_conserv,qual_agua,uso,geom) values ('$nome_novo_rio','$tipo_rio','$estado_rio','$qual_agua_rio','$uso_rio',ST_SetSRID(ST_GeomFromGeoJSON('$rio_geometry'),4326))");
-			
-
+			if (nome_existe($pdo, 'nascentes_02', $nome)){
+				echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
+			} else{
+				$st = $pdo->prepare("INSERT INTO nascentes_02(nome,tipo,est_conserv,qual_agua,uso,data_ultima_visita,foto_estado,geom)
+					VALUES (:nome,:tipo,:estado,:qual,:uso,:visita,:foto,ST_SetSRID(ST_GeomFromGeoJSON(:g),4326))");
+				$st->execute([':nome'=>$nome, ':tipo'=>texto('tipo_nascente',60), ':estado'=>texto('estado_nascente',60),
+					':qual'=>texto('qual_agua',60), ':uso'=>texto('uso',60), ':visita'=>$visita, ':foto'=>$foto, ':g'=>$geom]);
+			}
 		}
 
-	}
-
-
-	if ($request == 'lagos'){
-		$nome_novo_lago=htmlspecialchars($_POST['nome_novo_lago'],ENT_QUOTES);
-		$origem_novo_lago=htmlspecialchars($_POST['origem_novo_lago'],ENT_QUOTES);
-		$tipo_lago=htmlspecialchars($_POST['tipo_lago'],ENT_QUOTES);
-		$estado_lago=htmlspecialchars($_POST['estado_lago'],ENT_QUOTES);
-		$qual_agua_lago=htmlspecialchars($_POST['qual_agua_lago'],ENT_QUOTES);
-		$uso_lago=htmlspecialchars($_POST['uso_lago'],ENT_QUOTES);
-		$lago_geometry=$_POST['lago_geometry'];
-
-		$result = $pdo -> query("SELECT *from polygons where nome ='$nome_novo_lago'");
-
-		if ($result -> rowCount()>0){
-			echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
-		} else{
-			$pdo -> query("INSERT INTO polygons(nome,origem,tipo,est_conserv,qual_agua,uso,geom) values ('$nome_novo_lago','$origem_novo_lago','$tipo_lago','$estado_lago','$qual_agua_lago','$uso_lago',ST_SetSRID(ST_GeomFromGeoJSON('$lago_geometry'),4326))");
-			
-
+		elseif ($request === 'rios'){
+			$nome = texto('nome_novo_rio', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome do rio.'); }
+			$geom = geometria_valida($_POST['rio_geometry'] ?? '', ['LineString','MultiLineString']);
+			if (nome_existe($pdo, 'waterlines', $nome)){
+				echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
+			} else{
+				$st = $pdo->prepare("INSERT INTO waterlines(nome,tipo,est_conserv,qual_agua,uso,geom)
+					VALUES (:nome,:tipo,:estado,:qual,:uso,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(:g),4326)))");
+				$st->execute([':nome'=>$nome, ':tipo'=>texto('tipo_rio',60), ':estado'=>texto('estado_rio',60),
+					':qual'=>texto('qual_agua_rio',60), ':uso'=>texto('uso_rio',60), ':g'=>$geom]);
+			}
 		}
 
-	}
-
-
-
-
-
-?>	
+		elseif ($request === 'lagos'){
+			$nome = texto('nome_novo_lago', 100);
+			if (mb_strlen($nome) < 2) { responder_erro(400, 'Indique o nome do lago.'); }
+			$geom = geometria_valida($_POST['lago_geometry'] ?? '', ['Polygon','MultiPolygon']);
+			if (nome_existe($pdo, 'polygons', $nome)){
+				echo "ERROR: O nome já existe.<br> Por favor escolha um novo nome";
+			} else{
+				$st = $pdo->prepare("INSERT INTO polygons(nome,origem,tipo,est_conserv,qual_agua,uso,geom)
+					VALUES (:nome,:origem,:tipo,:estado,:qual,:uso,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(:g),4326)))");
+				$st->execute([':nome'=>$nome, ':origem'=>texto('origem_novo_lago',60), ':tipo'=>texto('tipo_lago',60),
+					':estado'=>texto('estado_lago',60), ':qual'=>texto('qual_agua_lago',60), ':uso'=>texto('uso_lago',60), ':g'=>$geom]);
+			}
+		}
+		else { responder_erro(400, 'Pedido inválido.'); }
+	} catch (PDOException $e) { log_erro_bd($e); }
+?>

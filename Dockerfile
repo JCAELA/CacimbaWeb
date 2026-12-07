@@ -1,9 +1,14 @@
 FROM php:8.3-apache
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libpq-dev \
- && docker-php-ext-install pdo_pgsql \
+ && apt-get install -y --no-install-recommends libpq-dev libjpeg-dev libpng-dev libwebp-dev \
+ && docker-php-ext-configure gd --with-jpeg --with-webp \
+ && docker-php-ext-install pdo_pgsql gd exif \
  && rm -rf /var/lib/apt/lists/*
+
+# Fotos do campo: limites de envio e pasta das fotos (em produção, monte um volume em /data)
+RUN printf 'upload_max_filesize=10M\npost_max_size=12M\nmemory_limit=512M\n' > /usr/local/etc/php/conf.d/cacimba.ini \
+ && mkdir -p /var/www/uploads && chown www-data:www-data /var/www/uploads
 
 # Startup script created inside the image. It fixes the MPM at every start.
 RUN printf '%s\n' \

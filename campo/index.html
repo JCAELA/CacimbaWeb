@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cacimba Campo</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e2a33">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><b>💧 Cacimba Campo</b><span id="quem"></span></header>
+<main>
+<section id="vLogin" class="card hide"><h3>Entrar</h3>
+<label for="lg">Utilizador</label><input id="lg" autocomplete="username" autocapitalize="none">
+<label for="pw">Palavra-passe</label><input id="pw" type="password" autocomplete="current-password">
+<div id="mLogin"></div><button id="bEntrar">Entrar</button></section>
+
+<section id="vApp" class="hide">
+<div class="card"><div id="estadoRede"></div></div>
+<form id="f" class="card" autocomplete="off">
+<div class="seg"><button type="button" id="tNova" class="on">Nova nascente</button><button type="button" id="tVisita">Visita</button></div>
+<div id="bVis" class="hide"><label for="nasc">Nascente visitada</label><select id="nasc"></select></div>
+<div id="bNome"><label for="nome">Nome da nascente</label><input id="nome" maxlength="120"></div>
+<label>Posição (GPS)</label><div id="gps" class="gps">A obter posição…</div>
+<button type="button" class="sec" id="bGps">Capturar posição outra vez</button>
+<label for="foto">Foto do estado da nascente *</label>
+<input id="foto" type="file" accept="image/*" capture="environment"><img id="prev" class="hide" alt="">
+<label for="estado">Estado de conservação *</label>
+<select id="estado"><option value="">Escolha…</option><option>Bom</option><option>Razoável</option><option>Degradado</option><option>Seco</option></select>
+<label for="data">Data da visita</label><input id="data" type="date">
+<div id="bExtra">
+<label for="tipo">Tipo</label><select id="tipo"><option value="">—</option><option>Permanente</option><option>Temporária</option></select>
+<label for="qual">Qualidade da água</label><select id="qual"><option value="">—</option><option>Boa</option><option>Média</option><option>Má</option></select>
+<label for="uso">Uso</label><select id="uso"><option value="">—</option><option>Doméstico</option><option>Agrícola</option><option>Pecuário</option><option>Sem uso</option></select>
+<label for="vazao">Vazão (l/hora)</label><input id="vazao" inputmode="decimal">
+<label for="mun">Município</label><input id="mun" maxlength="100"></div>
+<label for="obs">Observações</label><textarea id="obs" rows="2" maxlength="500"></textarea>
+<div id="msg"></div><button id="bGuardar" type="submit">Guardar registo</button></form>
+<div class="card"><h3>Os meus registos</h3><div id="lista"></div><button class="sec" id="bSync">Enviar agora / atualizar</button><button class="sec" id="bSair">Sair</button></div>
+</section></main><script src="app.js"></script></body></html>

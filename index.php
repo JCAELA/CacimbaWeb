@@ -36,6 +36,7 @@
 	<script src='plugins/minimap/Control.MiniMap.min.js'></script>
 	<script src='plugins/ajax/leaflet.ajax.js'></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
+	<script src="cacimba_auth.js"></script>
 
 	<style>
 	    .bold {
@@ -51,6 +52,15 @@
         .new_feature{
             display:none;
         }
+
+        /* Quem não tem sessão de editor só vê e consulta: sem inserir, alterar ou apagar */
+        body:not(.pode-editar) #btn_nascente_form, body:not(.pode-editar) #btn_rio_form, body:not(.pode-editar) #btn_lago_form,
+        body:not(.pode-editar) .popup-button-group, body:not(.pode-editar) .leaflet-pm-toolbar,
+        body:not(.pode-editar) .popup-upload { display:none !important; }
+        body:not(.eh-admin) .btn-eliminar { display:none !important; }
+        body:not(.pode-editar) .popup-input { pointer-events:none; background:#f5f5f5; border-color:transparent; }
+        .popup-foto { width:100%; max-height:180px; object-fit:cover; border-radius:6px; margin:6px 0; }
+        .popup-visita { text-align:center; font-size:12px; color:#555; }
 
         .successMsg{
             text-align:center;
@@ -253,6 +263,20 @@
                             </select>
                         </div>
 
+
+                        <div class="col-xs-12" style="height:10px;"></div>
+
+                        <label class="control-label col-sm-4" for="data_ultima_visita_nova">Data da última visita</label>
+                        <div class="col-sm-8">
+                            <input type="date" class="form-control" id="data_ultima_visita_nova">
+                        </div>
+
+                        <div class="col-xs-12" style="height:10px;"></div>
+
+                        <label class="control-label col-sm-4" for="foto_estado_nova">Foto do estado</label>
+                        <div class="col-sm-8">
+                            <input type="file" class="form-control" id="foto_estado_nova" accept="image/*" capture="environment">
+                        </div>
 
                         <div class="col-xs-12" style="height:10px;"></div>
 
@@ -630,6 +654,9 @@
 		L.easyButton('glyphicon-transfer', function(){sidebar.toggle();
 		}).addTo(mymap);
 
+		// Entrar / conta (login para editar; a leitura do mapa continua pública)
+		iniciarAutenticacao(mymap);
+
 //ZOOM CONTROL
 		L.control.zoom({position:'topright'}).addTo(mymap);
 
@@ -818,9 +845,13 @@
 
 			var style = {radius:radius, color:color, fillColor:fill_color, fillOpacity:fillOpacity};
 			
-			return L.circleMarker(latlng,style).bindTooltip("Nome da nascente:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.vaz_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso).bindPopup(`
+			return L.circleMarker(latlng,style).bindTooltip("Nome da nascente:"+att.nome+"<br>Tipo:"+att.tipo+"<br>Vazão média:"+att.vaz_med+" l/hora"+"<br>Qualidade da água:"+att.qual_agua+"<br>Estado de conservação:"+att.est_conserv+"<br>Uso:"+att.uso+visitaTooltip(att.data_ultima_visita)).bindPopup(`
 
                 <div class="popup-container">
+
+                    ${fotoHtml(att.foto_estado)}
+                    <div class="popup-visita">${att.data_ultima_visita ? 'Última visita: '+dataPt(att.data_ultima_visita) : 'Sem visita registada'}</div>
+
 
                     <input type="hidden" name="nascente_database_id" class="updateNascente" value='${att.udemy_id}'>
                     <input type="hidden" name="nome_nascente_old" class="updateNascente" value='${att.nome}'>
@@ -862,12 +893,22 @@
 
                     <div class="popup-form-group">
                         <label class="control-label popup-label">Vazão (l/hora)</label>
-                        <input type="text" class="form-control popup-input text-center updateNascente" value='${att.vaz_med}' name="vazao_nascente">
+                        <input type="text" class="form-control popup-input text-center updateNascente" value='${v(att.vaz_med)}' name="vazao_nascente">
+                    </div>
+
+                    <div class="popup-form-group popup-upload">
+                        <label class="control-label popup-label">Data da última visita</label>
+                        <input type="date" class="form-control popup-input text-center updateNascente" value='${v(att.data_ultima_visita)}' name="data_ultima_visita">
+                    </div>
+
+                    <div class="popup-form-group popup-upload">
+                        <label class="control-label popup-label">Nova foto do estado</label>
+                        <input type="file" accept="image/*" capture="environment" class="form-control popup-input" id="popup_foto">
                     </div>
 
                     <div class="popup-button-group">
                         <button type="submit" class="btn btn-success popup-button" onclick='updateNascente()'>Actualizar</button>
-                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteNascente()'>Eliminar</button>
+                        <button type="submit" class="btn btn-danger popup-button btn-eliminar" onclick ='deleteNascente()'>Eliminar</button>
                     </div>
                     
                 </div>
@@ -878,8 +919,7 @@
 
 
         function updateNascente(){
-            var jsn = returnFormData('updateNascente');
-            jsn.request = "nascentes";
+            var jsn = formDataNascente();
 
             Swal.fire({
                 title: "Guardar alterações?",
@@ -891,9 +931,10 @@
                 if (result.isConfirmed)
                     $.ajax({
                         url:'update_data.php',
-                        data:jsn,
+                        data:jsn, processData:false, contentType:false,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Salvo!", "", "success");;
                             load_nascentes();
                         },
@@ -926,6 +967,7 @@
                         data:jsn,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Eliminado!", "", "success");;
                             load_nascentes();
                         },
@@ -963,7 +1005,7 @@
 					mymap.setView(lyr.getLatLng(),17);
 
 					layerNascentes.bringToFront();
-					$("#informacao_nascente").html("Municipio:"+att.municipio+"<br>Tipo:"+att.tipo+"<br>Vazão média (l/min):"+att.vaz_med+"<br>Estado de Conservação:"+att.est_conserv+"<br>Qualidade da água:"+att.qual_agua);
+					$("#informacao_nascente").html("Municipio:"+att.municipio+"<br>Tipo:"+att.tipo+"<br>Vazão média (l/min):"+att.vaz_med+"<br>Estado de Conservação:"+att.est_conserv+"<br>Qualidade da água:"+att.qual_agua+visitaTooltip(att.data_ultima_visita)+fotoHtml(att.foto_estado));
 
 
 				} else {
@@ -993,9 +1035,21 @@
             if(nome_nova_nascente ==""||tipo_nascente==""||estado_nascente==""||nascente_geometry==""){
                 $("#status_nascente").html("Por favor preencha todos os campos");
             } else{
+                var fd = new FormData();
+                fd.append('nome_nova_nascente', nome_nova_nascente);
+                fd.append('tipo_nascente', tipo_nascente);
+                fd.append('estado_nascente', estado_nascente);
+                fd.append('qual_agua', qual_agua);
+                fd.append('uso', uso);
+                fd.append('nascente_geometry', nascente_geometry);
+                fd.append('request', 'nascentes');
+                fd.append('data_ultima_visita', $("#data_ultima_visita_nova").val() || '');
+                var foto_nova = $("#foto_estado_nova")[0].files[0];
+                if (foto_nova) { fd.append('foto_estado', foto_nova); }
+
                 $.ajax({
                     url:'insert_data.php',
-                    data:{nome_nova_nascente:nome_nova_nascente,tipo_nascente:tipo_nascente,estado_nascente:estado_nascente,qual_agua:qual_agua,uso:uso,nascente_geometry:nascente_geometry,request:'nascentes'},
+                    data:fd, processData:false, contentType:false,
                     type:'POST',
                     success:function(response){
                         if(response.trim().substr(0,5)=='ERROR'){
@@ -1011,6 +1065,8 @@
                             $("#qual_agua").val("");
                             $("#uso").val("");
                             $("#nascente_geometry").val("");
+                            $("#data_ultima_visita_nova").val("");
+                            $("#foto_estado_nova").val("");
  
                         }
                     },
@@ -1145,7 +1201,7 @@
 
                     <div class="popup-button-group">
                         <button type="submit" class="btn btn-success popup-button" onclick='updateRio()'>Actualizar</button>
-                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteRio()'>Eliminar</button>
+                        <button type="submit" class="btn btn-danger popup-button btn-eliminar" onclick ='deleteRio()'>Eliminar</button>
                     </div>
                     
                 </div>`);
@@ -1168,6 +1224,7 @@
                         data:jsn,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Salvo!", "", "success");;
                             load_rios();
                         },
@@ -1200,6 +1257,7 @@
                         data:jsn,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Eliminado!", "", "success");;
                             load_rios();
                         },
@@ -1451,7 +1509,7 @@
 
                     <div class="popup-button-group">
                         <button type="submit" class="btn btn-success popup-button" onclick='updateLago()'>Actualizar</button>
-                        <button type="submit" class="btn btn-danger popup-button" onclick ='deleteLago()'>Eliminar</button>
+                        <button type="submit" class="btn btn-danger popup-button btn-eliminar" onclick ='deleteLago()'>Eliminar</button>
                     </div>
                     
                 </div>`);
@@ -1474,6 +1532,7 @@
                         data:jsn,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Salvo!", "", "success");;
                             load_lagos();
                         },
@@ -1507,6 +1566,7 @@
                         data:jsn,
                         type: 'POST',
                         success:function(response){
+                            if(!respostaOk(response)) return;
                             Swal.fire("Eliminado!", "", "success");;
                             load_lagos();
                         },
@@ -1668,4 +1728,4 @@
 <script src="ui_tweaks.js"></script>
 </body>
 
-</html>
+</html>
