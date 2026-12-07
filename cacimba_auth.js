@@ -10,12 +10,19 @@ $.ajaxPrefilter(function (opts, orig, jq) {
 });
 
 // Sessão terminada ou sem permissão: avisa em vez de falhar em silêncio
-$(document).ajaxError(function (e, xhr) {
+$(document).ajaxError(function (e, xhr, settings) {
     if (xhr.status === 401) {
         aplicarSessao({ logado: false });
         Swal.fire({ icon: 'warning', title: 'Sessão terminada', text: 'Entre outra vez para continuar.' }).then(abrirLogin);
     } else if (xhr.status === 403) {
         Swal.fire({ icon: 'error', title: 'Sem permissão', text: limparErro(xhr.responseText) || 'Não tem permissão para esta ação.' });
+    } else if (settings && String(settings.type).toUpperCase() === 'POST') {
+        var m = limparErro(xhr.responseText);
+        if (!m || m.charAt(0) === '<') {
+            m = xhr.status === 413 ? 'A foto é demasiado grande para o servidor.' :
+                xhr.status === 0 ? 'Sem ligação ao servidor.' : 'O servidor respondeu com erro (' + xhr.status + '). Veja o registo (logs) na Railway.';
+        }
+        Swal.fire({ icon: 'error', title: 'Não foi possível guardar', text: m });
     }
 });
 

@@ -23,6 +23,8 @@ RUN printf '%s\n' \
  'echo "ServerName localhost" > /etc/apache2/conf-enabled/servername.conf' \
  'echo "Listen ${PORT}" > /etc/apache2/ports.conf' \
  'sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf' \
+ 'UP="${UPLOAD_DIR:-/var/www/uploads}"; mkdir -p "$UP" && chown -R www-data:www-data "$UP" && echo "Fotos em: $UP" || echo "AVISO: sem acesso a $UP"' \
+ 'if [ -n "$SESSION_DIR" ]; then mkdir -p "$SESSION_DIR" && chown -R www-data:www-data "$SESSION_DIR"; fi' \
  'apache2ctl configtest' \
  'exec apache2-foreground' \
  > /usr/local/bin/start.sh \
